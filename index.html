@@ -17,7 +17,7 @@
 .ai-dialog textarea{width:100%;min-height:88px;resize:vertical;background:#0b171a;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;font:inherit;font-size:12px;line-height:1.5}
 .ai-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ai-options label{display:grid;gap:6px;font-size:10px;color:var(--muted)}.ai-options select{background:#0b171a;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:9px;width:100%}
 .ai-status{font-size:11px;color:#b5d5d3;background:#0b191d;border:1px solid #263f44;border-radius:9px;padding:10px;margin:12px 0;min-height:38px;line-height:1.45}.ai-status.error{color:#ff9ba4;border-color:#78454b}
-.ai-preview{display:none;width:100%;max-height:300px;object-fit:contain;image-rendering:pixelated;background-color:#172a2f;background-image:linear-gradient(45deg,#263a3d 25%,transparent 25%),linear-gradient(-45deg,#263a3d 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#263a3d 75%),linear-gradient(-45deg,transparent 75%,#263a3d 75%);background-size:16px 16px;border-radius:10px;margin:10px 0}
+.ai-analysis{background:#0b191d;border:1px solid #263f44;border-radius:10px;padding:12px;margin:10px 0;font-size:11px;color:#c5d9d8}.ai-analysis-grid{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:10px}.ai-analysis-grid span{color:var(--muted)}.ai-swatches{display:flex;gap:6px;margin-top:9px}.ai-swatches i{width:24px;height:24px;border-radius:6px;border:1px solid #ffffff30}.ai-preview{display:none;width:100%;max-height:300px;object-fit:contain;image-rendering:pixelated;background-color:#172a2f;background-image:linear-gradient(45deg,#263a3d 25%,transparent 25%),linear-gradient(-45deg,#263a3d 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#263a3d 75%),linear-gradient(-45deg,transparent 75%,#263a3d 75%);background-size:16px 16px;border-radius:10px;margin:10px 0}
 .ai-actions{display:flex;gap:8px;flex-wrap:wrap}.ai-actions .btn{flex:1}.ai-foot{font-size:10px;color:var(--muted);line-height:1.5;margin-top:12px}
 @media(max-width:500px){.ai-dialog{padding:13px}.ai-options{grid-template-columns:1fr}.ai-head h2{font-size:13px}}
 </style>
@@ -128,16 +128,16 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.s
 </script>
 <div class="ai-overlay" id="aiOverlay" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
  <section class="ai-dialog">
-  <div class="ai-head"><div class="ai-mark">✦</div><div><h2 id="aiTitle">ZUNO AI STÜDYO</h2><p>Yerel yapay zekâ · API anahtarı yok · WebGPU</p></div><button class="ai-close" id="aiClose" aria-label="Kapat">✕</button></div>
+  <div class="ai-head"><div class="ai-mark">✦</div><div><h2 id="aiTitle">ZUNO AI STÜDYO</h2><p>Zuno Pixel Engine · model indirme yok · API yok</p></div><button class="ai-close" id="aiClose" aria-label="Kapat">✕</button></div>
   <div class="field"><label for="aiPrompt">Ne çizelim?</label><textarea id="aiPrompt" maxlength="500" placeholder="Örn: Gece vakti parlayan turkuaz kristal kılıç taşıyan küçük bir şövalye, sevimli oyun karakteri..."></textarea></div>
   <div class="ai-options">
    <label>Sanat tarzı<select id="aiStyle"><option value="classic">Klasik pixel art</option><option value="rpg">JRPG oyun karakteri</option><option value="cozy">Cozy / pastel oyun</option><option value="fantasy">Fantastik RPG</option><option value="sci">Cyberpunk / sci-fi</option><option value="cute">Sevimli maskot</option><option value="icon">Oyun ikonu</option></select></label>
    <label>Tuval çözünürlüğü<select id="aiResolution"><option value="16">16 × 16 · Mini</option><option value="32" selected>32 × 32 · Önerilen</option><option value="48">48 × 48 · Detaylı</option><option value="64">64 × 64 · Yüksek detay</option></select></label>
   </div>
-  <div class="ai-status" id="aiStatus">Model henüz yüklenmedi. İlk kullanımda yaklaşık 3,9 GB model dosyası indirilir. Model cihazında çalışır.</div>
-  <img class="ai-preview" id="aiPreview" alt="AI tarafından oluşturulan piksel sanat önizlemesi">
-  <div class="ai-actions"><button class="btn primary" id="aiGenerate">✦ Görsel üret</button><button class="btn" id="aiImport" disabled>Tuvale aktar</button></div>
-  <p class="ai-foot">İlk model kurulumu internet ve WebGPU destekli tarayıcı gerektirir. Model cihazında çalışır; istem ve görsel bir AI üretim sunucusuna gönderilmez. İlk indirme birkaç GB yer kaplayabilir; performans cihazın GPU belleğine bağlıdır.</p>
+  <div class="ai-status" id="aiStatus">Zuno Pixel Engine hazır. Büyük model veya API anahtarı gerekmez. Bir komut yazıp piksel tasarımı oluşturabilirsin.</div>
+  <div id="aiAnalysis" class="ai-analysis" style="display:none"></div><img class="ai-preview" id="aiPreview" alt="Zuno tarafından oluşturulan piksel sanat önizlemesi">
+  <div class="ai-actions"><button class="btn primary" id="aiGenerate">✦ Piksel oluştur</button><button class="btn" id="aiImport" disabled>Tuvale aktar</button><button class="btn" id="aiAnalyze">Resmi analiz et</button><label class="btn" for="aiImageFile">Resim seç</label><input id="aiImageFile" type="file" accept="image/*" hidden></div>
+  <p class="ai-foot">Üretim tamamen tarayıcıda, kurallı piksel çizim motoruyla yapılır. API anahtarı, uzak üretim sunucusu veya büyük model indirmesi yoktur. Görsel analizi de cihazında yapılır.</p>
  </section>
 </div>
 <script type="module" src="./ai.js"></script></body></html>
