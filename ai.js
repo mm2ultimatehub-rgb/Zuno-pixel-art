@@ -48,6 +48,14 @@ function fish(c){rect(c,17,25,29,17,C.orange);rect(c,10,29,10,10,C.gold);rect(c,
 function ship(c){rect(c,28,10,9,32,C.gray);rect(c,21,28,23,14,C.blue);rect(c,14,36,14,8,C.red);rect(c,37,36,14,8,C.red);rect(c,25,23,15,9,C.cyan);rect(c,29,25,7,5,C.white);rect(c,30,43,5,9,C.orange);rect(c,26,49,13,5,C.gold)}
 function skull(c){rect(c,20,17,25,24,C.white);rect(c,17,25,31,15,C.white);rect(c,23,25,6,7,C.ink);rect(c,36,25,6,7,C.ink);rect(c,30,33,5,5,C.gray);rect(c,25,40,15,8,C.white);for(let x=26;x<40;x+=5)rect(c,x,43,2,5,C.gray)}
 function crown(c){rect(c,17,30,31,19,C.gold);rect(c,13,19,8,17,C.gold);rect(c,25,12,8,22,C.gold);rect(c,44,19,8,17,C.gold);rect(c,18,37,29,5,C.orange);rect(c,22,31,5,5,C.cyan);rect(c,37,31,5,5,C.cyan)}
+function ghost(c){rect(c,22,15,20,5,C.white);rect(c,17,21,30,23,C.white);rect(c,18,43,7,8,C.white);rect(c,29,42,7,10,C.white);rect(c,40,43,7,8,C.white);rect(c,24,27,5,7,C.blue);rect(c,36,27,5,7,C.blue);rect(c,26,29,2,3,C.ink);rect(c,38,29,2,3,C.ink);rect(c,29,37,7,2,C.pink)}
+function slime(c){rect(c,19,37,27,15,C.cyan);rect(c,22,29,21,11,C.cyan);rect(c,27,24,11,8,C.cyan);rect(c,25,34,5,6,C.white);rect(c,36,34,5,6,C.white);dot(c,27,36,C.ink);dot(c,38,36,C.ink);rect(c,29,43,7,2,C.blue);rect(c,15,49,35,5,C.blue)}
+function penguin(c){rect(c,20,18,25,34,C.ink);rect(c,23,15,19,8,C.ink);rect(c,24,27,17,20,C.white);rect(c,25,25,5,5,C.gold);rect(c,36,25,5,5,C.gold);rect(c,28,31,4,5,C.white);rect(c,36,31,4,5,C.white);dot(c,30,33,C.ink);dot(c,38,33,C.ink);rect(c,31,39,7,4,C.orange);rect(c,23,51,8,5,C.orange);rect(c,37,51,8,5,C.orange)}
+function bat(c){rect(c,25,22,14,23,C.ink);rect(c,28,15,5,10,C.ink);rect(c,34,15,5,10,C.ink);rect(c,5,26,20,18,C.purple);rect(c,39,26,20,18,C.purple);rect(c,5,39,11,10,C.ink);rect(c,48,39,11,10,C.ink);rect(c,27,29,4,4,C.red);rect(c,35,29,4,4,C.red);rect(c,30,37,5,3,C.white)}
+function gem(c){rect(c,24,13,16,6,C.cyan);rect(c,17,19,30,13,C.blue);rect(c,20,32,24,13,C.purple);rect(c,25,45,14,8,C.cyan);rect(c,27,20,7,22,C.white);rect(c,36,22,5,10,'#b8f6ef');rect(c,22,32,6,7,'#5e87d5')}
+function chest(c){rect(c,13,27,38,25,C.brown);rect(c,12,22,40,10,C.gold);rect(c,16,33,32,15,'#b97843');rect(c,29,31,7,12,C.gold);rect(c,30,35,5,4,C.ink);rect(c,17,24,7,5,C.white);rect(c,42,24,7,5,C.white);rect(c,18,50,6,6,C.dark);rect(c,41,50,6,6,C.dark)}
+function pumpkin(c){rect(c,18,27,28,24,C.orange);rect(c,23,22,18,8,C.orange);rect(c,28,17,8,9,C.deepGrass);rect(c,24,33,6,7,C.ink);rect(c,35,33,6,7,C.ink);rect(c,28,42,10,3,C.ink);rect(c,13,34,7,12,C.red);rect(c,45,34,7,12,C.red)}
+function bird(c){rect(c,21,25,23,20,C.gold);rect(c,26,18,17,15,C.orange);rect(c,40,27,10,6,C.red);rect(c,27,22,5,5,C.white);dot(c,29,23,C.ink);rect(c,17,32,12,10,C.orange);rect(c,25,44,5,10,C.brown);rect(c,37,44,5,10,C.brown);rect(c,14,28,7,5,C.gold)}
 const objects=[
 {name:'kedi',keys:['kedi','cat','yavru kedi'],draw:cat},{name:'köpek',keys:['köpek','kopek','dog','puppy'],draw:dog},
 {name:'ejderha',keys:['ejderha','dragon'],draw:dragon},{name:'şövalye',keys:['şövalye','sovalye','knight','savaşçı','warrior'],draw:knight},
@@ -56,7 +64,11 @@ const objects=[
 {name:'robot',keys:['robot','android'],draw:robot},{name:'mantar',keys:['mantar','mushroom'],draw:mushroom},
 {name:'çiçek',keys:['çiçek','cicek','flower'],draw:flower},{name:'iksir',keys:['iksir','potion','şişe','sise'],draw:potion},
 {name:'balık',keys:['balık','balik','fish'],draw:fish},{name:'uzay gemisi',keys:['uzay gemisi','spaceship','roket','rocket'],draw:ship},
-{name:'kafatası',keys:['kafatası','kafatasi','skull'],draw:skull},{name:'taç',keys:['taç','tac','crown'],draw:crown}
+{name:'kafatası',keys:['kafatası','kafatasi','skull'],draw:skull},{name:'taç',keys:['taç','tac','crown'],draw:crown},
+{name:'hayalet',keys:['hayalet','ghost','ruh','spirit'],draw:ghost},{name:'slime',keys:['slime','balçık','balcik','jel canavarı'],draw:slime},
+{name:'penguen',keys:['penguen','penguin'],draw:penguin},{name:'yarasa',keys:['yarasa','bat'],draw:bat},
+{name:'kristal',keys:['kristal','mücevher','mucevher','gem','diamond'],draw:gem},{name:'hazine sandığı',keys:['hazine sandığı','hazine sandigi','sandık','sandik','chest'],draw:chest},
+{name:'balkabağı',keys:['balkabağı','balkabagi','pumpkin'],draw:pumpkin},{name:'kuş',keys:['kuş','kus','bird'],draw:bird}
 ];
 const descriptorGroups={
 small:['küçük','minik','tiny','small','little'],big:['büyük','dev','giant','huge','large'],
