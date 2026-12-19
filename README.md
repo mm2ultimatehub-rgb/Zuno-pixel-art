@@ -16,9 +16,9 @@ Tarayıcıda çalışan, mobil uyumlu piksel çizim ve sprite stüdyosu.
 ## GitHub Pages ile yayınlama
 1. Repository Settings bölümünü aç.
 2. Pages sekmesine gir.
-3. Build and deployment altında Deploy from a branch seç.
-4. Branch olarak main, klasör olarak /(root) seçip Save'e bas.
-5. GitHub Pages adresi hazır olduğunda aynı sayfada görünür.
+3. Build and deployment bölümünde Source olarak GitHub Actions seç.
+4. main dalına yapılan her push, Pages yayınlama iş akışını otomatik başlatır.
+5. İlk yayın tamamlanınca Pages adresi aynı sayfada görünür.
 
 ## Yerelde çalıştırma
 Kök klasörde `python -m http.server 8080` komutunu çalıştır ve `http://localhost:8080` adresini aç.
