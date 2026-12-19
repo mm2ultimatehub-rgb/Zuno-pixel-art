@@ -124,7 +124,7 @@ const p=document.createElement('div');p.className='ai-swatches';for(const color 
 }
 $('aiAnalyze').addEventListener('click',async()=>{
 const file=$('aiImageFile').files[0];if(!file){status('Önce analiz etmek için bir resim seç.',true);$('aiImageFile').click();return}if(busy)return;
-busyState(true);try{const img=await loadImage(file),source=sampleImage(img,64),a=inspectPixels(source,img);analysisSource={img,source,analysis:a};showAnalysis(a);status('Analiz tamamlandı · '+a.width+'×'+a.height+' px, '+a.colors+' renk, %'+Math.round(a.symmetry*100)+' yatay simetri. İstersen şimdi piksel sanatına dönüştür.')}catch(e){status('Analiz hatası: '+e.message,true)}finally{busyState(false)}
+busyState(true);try{const img=await loadImage(file),source=sampleImage(img,64),a=inspectPixels(source,img);analysisSource={img,source,analysis:a,file};showAnalysis(a);status('Analiz tamamlandı · '+a.width+'×'+a.height+' px, '+a.colors+' renk, %'+Math.round(a.symmetry*100)+' yatay simetri. İstersen şimdi piksel sanatına dönüştür.')}catch(e){status('Analiz hatası: '+e.message,true)}finally{busyState(false)}
 });
 $('aiPixelate').addEventListener('click',async()=>{
 const file=$('aiImageFile').files[0];if(!file){status('Önce piksele çevrilecek resmi seç.',true);$('aiImageFile').click();return}if(busy)return;
