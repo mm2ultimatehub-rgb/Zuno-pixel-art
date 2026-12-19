@@ -58,25 +58,58 @@ const objects=[
 {name:'balık',keys:['balık','balik','fish'],draw:fish},{name:'uzay gemisi',keys:['uzay gemisi','spaceship','roket','rocket'],draw:ship},
 {name:'kafatası',keys:['kafatası','kafatasi','skull'],draw:skull},{name:'taç',keys:['taç','tac','crown'],draw:crown}
 ];
+const descriptorGroups={
+small:['küçük','minik','tiny','small','little'],big:['büyük','dev','giant','huge','large'],
+cute:['sevimli','tatlı','şirin','cute','adorable','chibi'],dark:['karanlık','dark','gotik','gothic'],
+glow:['parlayan','ışıklı','ışıldayan','glowing','glow','ışıltılı'],fire:['alevli','ateşli','flame','fiery'],
+ice:['buzlu','buz','ice','frozen','karlı'],gold:['altın','golden','gold'],
+blue:['mavi','lacivert','blue','navy'],red:['kırmızı','kirmizi','red'],purple:['mor','eflatun','purple','violet'],
+turquoise:['turkuaz','camgöbeği','cyan','teal'],pink:['pembe','pink'],green:['yeşil','yesil','green'],
+sunset:['gün batımı','günbatımı','sunset','akşam','evening'],rain:['yağmur','yağmurlu','rain','rainy'],
+autumn:['sonbahar','autumn','fall'],winter:['kış','kis','winter']
+};
+function parseDescriptors(p){
+const out={};for(const [key,words] of Object.entries(descriptorGroups))out[key]=has(p,words);
+out.floating=has(p,['uçan','uçuşan','flying','floating']);out.magic=has(p,['büyülü','sihirli','magic','enchanted']);
+out.pixelPerfect=has(p,['detaylı','çok detaylı','high detail','intricate']);return out;
+}
 function planPrompt(prompt,style){
 const p=normalize(prompt),matches=objects.filter(o=>o.keys.some(k=>p.includes(k)));
-const found=matches.length?matches:[objects[0]];
-return {prompt,p,style,items:found.slice(0,4),seed:hash(p),night:has(p,['gece','night','ay','yıldız','uzay']),bg:has(p,['orman','forest','deniz','okyanus','sahil','beach','dağ','mountain','kar'])};
+const found=matches.filter(o=>!has(p,['olmasın '+o.name,'olmasin '+o.name,'without '+o.name,'no '+o.name,'istemiyorum '+o.name]));
+const items=(found.length?found:matches).slice(0,4);
+const scene={forest:has(p,['orman','forest','ağaçlık','ağaçların arasında']),sea:has(p,['deniz','okyanus','sahil','beach','su altı','water','plaj']),mountain:has(p,['dağ','mountain','kar','snow','karlı']),city:has(p,['şehir','sehir','city','köy','village']),space:has(p,['uzay','space','galaksi','galaxy']),castle:has(p,['şato','sato','castle','kale arkası'])};
+return {prompt,p,style,items:items.length?items:[objects[0]],seed:hash(p),d:parseDescriptors(p),scene};
 }
 function drawObjectAt(ctx,obj,x,y,scale,flip=false){ctx.save();ctx.translate(x,y);if(flip){ctx.translate(64,0);ctx.scale(-1,1)}ctx.scale(scale,scale);ctx.translate(-32,-32);obj.draw(ctx);ctx.restore()}
+function drawOutlinedObject(ctx,obj,x,y,scale,flip,plan){
+const sprite=document.createElement('canvas');sprite.width=64;sprite.height=64;const s=sprite.getContext('2d');s.imageSmoothingEnabled=false;
+drawObjectAt(s,obj,x,y,scale,flip);
+const data=s.getImageData(0,0,64,64),alpha=data.data,mask=document.createElement('canvas');mask.width=64;mask.height=64;const m=mask.getContext('2d'),outline=m.createImageData(64,64);
+const edge=plan.style==='cozy'?'#594b62':plan.style==='sci'?'#102b43':'#27313b';
+const rgb=[parseInt(edge.slice(1,3),16),parseInt(edge.slice(3,5),16),parseInt(edge.slice(5,7),16)];
+for(let yy=0;yy<64;yy++)for(let xx=0;xx<64;xx++){const i=(yy*64+xx)*4;if(alpha[i+3])continue;let near=false;for(let oy=-1;oy<=1&&!near;oy++)for(let ox=-1;ox<=1;ox++){const nx=xx+ox,ny=yy+oy;if(nx>=0&&ny>=0&&nx<64&&ny<64&&alpha[(ny*64+nx)*4+3]){near=true;break}}if(near){outline.data[i]=rgb[0];outline.data[i+1]=rgb[1];outline.data[i+2]=rgb[2];outline.data[i+3]=255}}
+m.putImageData(outline,0,0);ctx.drawImage(mask,0,0);ctx.drawImage(sprite,0,0);
+}
 function compose(plan){
 const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
 drawBackground(x,plan.p,plan.seed,plan.style);
-const items=plan.items;
-if(items.length===1)drawObjectAt(x,items[0],0,0,1);
-else if(items.length===2){drawObjectAt(x,items[0],-13,0,.68);drawObjectAt(x,items[1],15,2,.62)}
-else if(items.length===3){drawObjectAt(x,items[0],-17,4,.56);drawObjectAt(x,items[1],12,-8,.52);drawObjectAt(x,items[2],10,20,.45)}
-else{items.forEach((o,i)=>drawObjectAt(x,o,(i%2?15:-15),i<2?-12:15,.48,i%2===1))}
+if(plan.scene.space){rect(x,0,42,64,22,C.night);stars(x,plan.seed^0x51f15e)}
+if(plan.d.sunset){rect(x,0,0,64,35,'#e88c83');rect(x,0,35,64,10,'#f4b66a')}
+if(plan.d.rain){for(let i=0;i<26;i++){const xx=(i*23+plan.seed%61)%64,yy=(i*17+9)%48;line(x,xx,yy,xx-2,yy+5,'#b5e4ef')}}
+if(plan.d.autumn){rect(x,0,55,64,9,'#b87845');for(let i=0;i<9;i++)dot(x,(i*19+7)%64,51-(i%3)*3,'#e8a34f')}
+if(plan.d.winter){rect(x,0,53,64,11,'#dcecf1');for(let i=0;i<14;i++)dot(x,(i*13+5)%64,(i*7+4)%48,C.white)}
+const items=plan.items,positions=items.length===1?[[0,0,1,false]]:items.length===2?[[-14,1,.68,false],[15,3,.62,true]]:items.length===3?[[-18,5,.55,false],[13,-9,.52,true],[10,21,.43,false]]:[[-16,-12,.47,false],[16,-12,.47,true],[-16,15,.44,false],[16,15,.44,true]];
+positions.forEach((pos,i)=>{if(items[i])drawOutlinedObject(x,items[i],pos[0],pos[1],pos[2],pos[3],plan)});
+if(plan.d.ice){rect(x,4,7,4,4,'#d8f7ff');rect(x,55,16,5,5,'#d8f7ff')}
+if(plan.d.gold){rect(x,2,60,60,2,C.gold)}if(plan.d.blue){rect(x,2,60,60,2,'#5e87d5')}
+if(plan.d.red){rect(x,2,60,60,2,C.red)}if(plan.d.purple){rect(x,2,60,60,2,C.purple)}
+if(plan.d.pink){rect(x,2,60,60,2,C.pink)}if(plan.d.green){rect(x,2,60,60,2,C.leaf)}
+if(plan.d.turquoise){rect(x,2,60,60,2,C.cyan)}
 if(has(plan.p,['kalp','heart','aşk','love'])){rect(x,25,23,6,6,C.pink);rect(x,33,23,6,6,C.pink);rect(x,22,28,20,7,C.pink);rect(x,26,35,12,5,C.pink);rect(x,30,40,4,4,C.pink)}
-if(has(plan.p,['turkuaz','cyan','teal'])){rect(x,29,27,7,7,C.cyan)}
 if(has(plan.p,['şapka','sapka','hat'])){rect(x,19,18,27,4,C.red);rect(x,24,12,17,7,C.red)}
-if(has(plan.p,['kanat','wings'])){rect(x,7,26,13,14,C.white);rect(x,44,26,13,14,C.white)}
-if(has(plan.p,['alev','ateş','fire'])){rect(x,28,7,8,9,C.orange);rect(x,30,4,4,7,C.gold)}
+if(has(plan.p,['kanat','wings'])||plan.d.floating){rect(x,7,26,13,14,plan.d.ice?'#d8f7ff':C.white);rect(x,44,26,13,14,plan.d.ice?'#d8f7ff':C.white)}
+if(plan.d.fire){rect(x,28,7,8,9,C.orange);rect(x,30,4,4,7,C.gold)}
+if(plan.d.magic){for(let i=0;i<5;i++){const xx=(i*13+plan.seed%55)%64,yy=(i*9+6)%44;rect(x,xx,yy,2,2,C.gold)}}
 if(has(plan.p,['kalkan','shield'])){rect(x,45,31,12,14,C.blue);rect(x,48,34,6,8,C.gold)}
 if(plan.style==='sci'){rect(x,0,60,64,2,C.cyan);dot(x,8,49,C.pink);dot(x,56,45,C.cyan)}
 if(plan.style==='cozy'){rect(x,0,0,64,2,C.pink)}
