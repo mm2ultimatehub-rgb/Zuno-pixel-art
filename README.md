@@ -12,10 +12,10 @@ Tarayıcıda çalışan, mobil uyumlu piksel çizim ve sprite stüdyosu.
 - PNG, SVG vektör piksel ve sprite sheet dışa aktarma
 - Düzenlenebilir .zpx proje dosyası ve otomatik yerel kayıt
 - Zuno Pixel Engine ile metin komutlarından yerel, düzenlenebilir piksel tasarımları oluşturma (API veya model indirmesi yok)
-- Görsel yapısı analizi: çözünürlük, renk sayısı, şeffaflık, yatay simetri, nesne alanı ve baskın renk paleti
+- Görsel yapısı analizi: çözünürlük, renk sayısı, şeffaflık, yatay simetri, piksel doluluğu, kompozisyon tahmini, nesne alanı ve baskın renk paleti
 - Yüklenen görselleri 8/16/32 renkli paletlerle piksel sanatına dönüştürme
 - Çoklu nesne komutlarıyla sahne kompozisyonu, ortam ve stil ipuçları
-- 7 çizim stili, Türkçe/İngilizce nesne sözlüğü ve sahne/renk ipuçlarıyla komut çözümleme
+- 7 çizim stili, genişletilmiş Türkçe/İngilizce nesne sözlüğü, sıfat ve ortam ipuçlarıyla komut çözümleme
 - Üretilen 16–64 px çizimleri doğrudan düzenlenebilir katman olarak içe aktarma
 - PWA manifesti ve önbellek tabanlı çevrimdışı uygulama kabuğu
 
@@ -31,5 +31,5 @@ Kök klasörde `python -m http.server 8080` komutunu çalıştır ve `http://loc
 
 ## Önemli notlar
 - Çizimler tarayıcının localStorage alanında otomatik saklanır. Önemli çalışmalar için .zpx proje dosyasını ayrıca indir.
-- Zuno Pixel Engine şu an kurallı, cihaz içi bir çizim motorudur; büyük bir üretken model veya eğitilmiş semantik görsel tanıma ağı değildir. Komutları nesne/ortam sözlüğüyle çözümler. Görsel analiz ve piksele dönüştürme işlemleri tarayıcıda yapılır; görsel sunucuya yüklenmez.
+- Zuno Pixel Engine şu an cihaz içi, kural tabanlı bir çizim ve görüntü işleme motorudur; eğitilmiş üretken model veya nesne tanıma ağı değildir. Komutları nesne sözlüğü, eş anlamlılar, sıfatlar ve sahne ipuçlarıyla çözümler. Görsel analizindeki kompozisyon etiketi sezgiseldir; kesin nesne tanıma değildir. Görsel analiz ve piksele dönüştürme tarayıcıda yapılır; görsel sunucuya yüklenmez.
 - Animasyon oynatımı ve sprite sheet dışa aktarma vardır. Doğrudan GIF dışa aktarma sonraki sürüm için planlanmıştır.
