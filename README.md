@@ -9,7 +9,7 @@ Tarayıcıda çalışan, mobil uyumlu piksel çizim ve sprite stüdyosu.
 - Katman ekleme, çoğaltma, silme, görünürlük ve opaklık
 - Animasyon kareleri, kare çoğaltma, FPS ayarı ve oynatma
 - Geri al / yinele, simetri, piksel ızgarası, görsel içe aktarma
-- PNG ve sprite sheet dışa aktarma
+- PNG, SVG vektör piksel ve sprite sheet dışa aktarma
 - Düzenlenebilir .zpx proje dosyası ve otomatik yerel kayıt
 - PWA manifesti ve önbellek tabanlı çevrimdışı uygulama kabuğu
 
