@@ -11,6 +11,8 @@ Tarayıcıda çalışan, mobil uyumlu piksel çizim ve sprite stüdyosu.
 - Geri al / yinele, simetri, piksel ızgarası, görsel içe aktarma
 - PNG, SVG vektör piksel ve sprite sheet dışa aktarma
 - Düzenlenebilir .zpx proje dosyası ve otomatik yerel kayıt
+- Yerel WebGPU AI ile metinden piksel görsel üretimi (API anahtarı veya üretim sunucusu yok)
+- AI çıktısını seçilen 16–64 px boyutta küçültme, seçili palete göre renk azaltma ve düzenlenebilir katman olarak içe aktarma
 - PWA manifesti ve önbellek tabanlı çevrimdışı uygulama kabuğu
 
 ## GitHub Pages ile yayınlama
@@ -25,5 +27,5 @@ Kök klasörde `python -m http.server 8080` komutunu çalıştır ve `http://loc
 
 ## Önemli notlar
 - Çizimler tarayıcının localStorage alanında otomatik saklanır. Önemli çalışmalar için .zpx proje dosyasını ayrıca indir.
-- Bu sürüm istemci tarafında çalışır; hesap/senkronizasyon sunucusu veya AI görsel üretimi henüz bağlı değildir.
+- AI üretimi Hugging Face Diffusers.js ve Bonsai Image modelini WebGPU ile cihazda çalıştırır. İlk kullanımda modelin yaklaşık 3,9 GB dosyası indirilir; desteklenen tarayıcı ve yeterli GPU belleği gerekir. API anahtarı kullanılmaz. Model lisansı Apache 2.0, kütüphane önizleme sürümündedir.
 - Animasyon oynatımı ve sprite sheet dışa aktarma vardır. Doğrudan GIF dışa aktarma sonraki sürüm için planlanmıştır.
