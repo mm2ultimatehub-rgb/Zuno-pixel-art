@@ -11,8 +11,10 @@ Tarayıcıda çalışan, mobil uyumlu piksel çizim ve sprite stüdyosu.
 - Geri al / yinele, simetri, piksel ızgarası, görsel içe aktarma
 - PNG, SVG vektör piksel ve sprite sheet dışa aktarma
 - Düzenlenebilir .zpx proje dosyası ve otomatik yerel kayıt
-- Yerel WebGPU AI ile metinden piksel görsel üretimi (API anahtarı veya üretim sunucusu yok)
-- AI çıktısını seçilen 16–64 px boyutta küçültme, seçili palete göre renk azaltma ve düzenlenebilir katman olarak içe aktarma
+- Zuno Pixel Engine ile metin komutlarından yerel, düzenlenebilir piksel tasarımları oluşturma (API veya model indirmesi yok)
+- Görsel yapısı analizi: çözünürlük, renk sayısı, şeffaflık, doluluk, yatay simetri ve baskın renk paleti
+- 7 çizim stili, nesne sözlüğü ve sahne/renk ipuçlarıyla komut çözümleme
+- Üretilen 16–64 px çizimleri doğrudan düzenlenebilir katman olarak içe aktarma
 - PWA manifesti ve önbellek tabanlı çevrimdışı uygulama kabuğu
 
 ## GitHub Pages ile yayınlama
