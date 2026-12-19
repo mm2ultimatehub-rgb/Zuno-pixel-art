@@ -136,7 +136,7 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.s
   </div>
   <div class="ai-status" id="aiStatus">Zuno Pixel Engine hazır. Büyük model veya API anahtarı gerekmez. Bir komut yazıp piksel tasarımı oluşturabilirsin.</div>
   <div id="aiAnalysis" class="ai-analysis" style="display:none"></div><img class="ai-preview" id="aiPreview" alt="Zuno tarafından oluşturulan piksel sanat önizlemesi">
-  <div class="ai-actions"><button class="btn primary" id="aiGenerate">✦ Piksel oluştur</button><button class="btn" id="aiImport" disabled>Tuvale aktar</button><button class="btn" id="aiAnalyze">Resmi analiz et</button><label class="btn" for="aiImageFile">Resim seç</label><input id="aiImageFile" type="file" accept="image/*" hidden></div>
+  <div class="ai-options"><label>Renk sınırı<select id="aiColorCount"><option value="8">8 renk · retro</option><option value="16" selected>16 renk · dengeli</option><option value="32">32 renk · detaylı</option></select></label></div><div class="ai-actions"><button class="btn primary" id="aiGenerate">✦ Piksel oluştur</button><button class="btn" id="aiImport" disabled>Tuvale aktar</button><button class="btn" id="aiAnalyze">Resmi analiz et</button><button class="btn" id="aiPixelate">Piksele dönüştür</button><label class="btn" for="aiImageFile">Resim seç</label><input id="aiImageFile" type="file" accept="image/*" hidden></div>
   <p class="ai-foot">Üretim tamamen tarayıcıda, kurallı piksel çizim motoruyla yapılır. API anahtarı, uzak üretim sunucusu veya büyük model indirmesi yoktur. Görsel analizi de cihazında yapılır.</p>
  </section>
 </div>
