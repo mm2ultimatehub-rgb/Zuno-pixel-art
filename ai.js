@@ -157,13 +157,15 @@ for(let y=0;y<source.height;y++)for(let x=0;x<source.width;x++){const i=(y*sourc
 let matches=0;for(const k of left)if(right.has(k))matches++;const symmetry=left.size?matches/left.size:0;
 const dominant=[...colors.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([v])=>'#'+v.split(',').map(n=>Number(n).toString(16).padStart(2,'0')).join(''));
 const ratio=img.width/img.height,limited=colors.size<=32&&Math.max(img.width,img.height)<=256;
-return {width:img.width,height:img.height,colors:colors.size,opaque,transparent,symmetry,dominant,limited,ratio,bounds:maxX<0?null:{width:maxX-minX+1,height:maxY-minY+1}};
+const density=opaque/(source.width*source.height),sym=Math.round(symmetry*100);
+const composition=limited?(sym>62?'Simetrik karakter / ikon benzeri':ratio>1.35?'Yatay sahne / manzara benzeri':ratio<.72?'Dikey karakter / eşya benzeri':'Sprite veya oyun görseli olabilir'):'Genel görsel';
+return {width:img.width,height:img.height,colors:colors.size,opaque,transparent,symmetry,dominant,limited,ratio,density,composition,bounds:maxX<0?null:{width:maxX-minX+1,height:maxY-minY+1}};
 }
 function showAnalysis(a){
 const box=$('aiAnalysis');box.replaceChildren();box.style.display='block';
 const heading=document.createElement('strong');heading.textContent='Görsel analizi';box.append(heading);
 const grid=document.createElement('div');grid.className='ai-analysis-grid';
-const rows=[['Kaynak boyutu',a.width+' × '+a.height+' px'],['Ölçülen renk',a.colors],['Saydam piksel',a.transparent],['Yatay simetri',Math.round(a.symmetry*100)+'%'],['Piksel alanı',a.bounds?a.bounds.width+' × '+a.bounds.height+' px':'Boş'],['Tür tahmini',a.limited?'Sınırlı paletli sprite olabilir':'Genel bitmap görseli']];
+const rows=[['Kaynak boyutu',a.width+' × '+a.height+' px'],['Ölçülen renk',a.colors],['Saydam piksel',a.transparent],['Yatay simetri',Math.round(a.symmetry*100)+'%'],['Piksel alanı',a.bounds?a.bounds.width+' × '+a.bounds.height+' px':'Boş'],['Kompozisyon tahmini',a.composition],['Piksel doluluğu',Math.round(a.density*100)+'%'],['Tür tahmini',a.limited?'Sınırlı paletli sprite olabilir':'Genel bitmap görseli']];
 for(const [label,value] of rows){const s=document.createElement('span');s.textContent=label;const b=document.createElement('b');b.textContent=value;grid.append(s,b)}box.append(grid);
 const p=document.createElement('div');p.className='ai-swatches';for(const color of a.dominant){const sw=document.createElement('i');sw.style.background=color;sw.title=color;p.append(sw)}box.append(p);
 }
