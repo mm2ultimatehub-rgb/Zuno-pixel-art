@@ -153,14 +153,29 @@ catch(e){status('Üretim hatası: '+e.message,true)}finally{busyState(false)}
 });
 function loadImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Görsel açılamadı'))};img.src=url})}
 function sampleImage(img,size=64){
-const cv=document.createElement('canvas');cv.width=size;cv.height=size;const c=cv.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,size,size);c.imageSmoothingEnabled=false;
-const scale=Math.min(size/img.width,size/img.height),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));c.drawImage(img,Math.floor((size-w)/2),Math.floor((size-h)/2),w,h);return c;
+const cv=document.createElement('canvas');cv.width=size;cv.height=size;const c=cv.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,size,size);
+const scale=Math.min(size/img.width,size/img.height),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(img,Math.floor((size-w)/2),Math.floor((size-h)/2),w,h);return cv;
 }
 function paletteKMeans(data,k){
-const samples=[];for(let i=0;i<data.length;i+=4){if(data[i+3]<32)continue;samples.push([data[i],data[i+1],data[i+2]])}
+const samples=[];const stride=Math.max(4,Math.floor(data.length/(4*12000))*4);
+for(let i=0;i<data.length;i+=stride){if(data[i+3]<48)continue;samples.push([data[i],data[i+1],data[i+2]])}
 if(!samples.length)return [[0,0,0]];
-const centers=[];for(let i=0;i<k;i++)centers.push(samples[Math.floor((i+.5)*samples.length/k)].slice());
-for(let pass=0;pass<5;pass++){const sums=Array.from({length:k},()=>[0,0,0,0]);for(const p of samples){let best=0,dist=Infinity;for(let j=0;j<k;j++){const d=(p[0]-centers[j][0])**2+(p[1]-centers[j][1])**2+(p[2]-centers[j][2])**2;if(d<dist){dist=d;best=j}}const a=sums[best];a[0]+=p[0];a[1]+=p[1];a[2]+=p[2];a[3]++}for(let j=0;j<k;j++)if(sums[j][3])centers[j]=sums[j].slice(0,3).map(v=>Math.round(v/sums[j][3]))}
+const distance=(a,b)=>{const r=a[0]-b[0],g=a[1]-b[1],bl=a[2]-b[2];return 2*r*r+4*g*g+3*bl*bl};
+const centers=[samples[hash(samples.map(p=>p.join(',')).join('|'))%samples.length].slice()];
+while(centers.length<Math.min(k,samples.length)){
+ let candidate=samples[0],far=-1;
+ for(let i=0;i<samples.length;i+=Math.max(1,Math.floor(samples.length/1800))){
+  const p=samples[i];let nearest=Infinity;for(const center of centers)nearest=Math.min(nearest,distance(p,center));
+  if(nearest>far){far=nearest;candidate=p}
+ }
+ centers.push(candidate.slice());
+}
+for(let pass=0;pass<10;pass++){
+ const sums=Array.from({length:centers.length},()=>[0,0,0,0]);
+ for(const p of samples){let best=0,dist=Infinity;for(let j=0;j<centers.length;j++){const d=distance(p,centers[j]);if(d<dist){dist=d;best=j}}const a=sums[best];a[0]+=p[0];a[1]+=p[1];a[2]+=p[2];a[3]++}
+ for(let j=0;j<centers.length;j++)if(sums[j][3])centers[j]=sums[j].slice(0,3).map(v=>Math.round(v/sums[j][3]));
+}
 return centers;
 }
 function quantizeCanvas(source,k){
@@ -175,14 +190,15 @@ let matches=0;for(const k of left)if(right.has(k))matches++;const symmetry=left.
 const dominant=[...colors.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([v])=>'#'+v.split(',').map(n=>Number(n).toString(16).padStart(2,'0')).join(''));
 const ratio=img.width/img.height,limited=colors.size<=32&&Math.max(img.width,img.height)<=256;
 const density=opaque/(source.width*source.height),sym=Math.round(symmetry*100);
-const composition=limited?(sym>62?'Simetrik karakter / ikon benzeri':ratio>1.35?'Yatay sahne / manzara benzeri':ratio<.72?'Dikey karakter / eşya benzeri':'Sprite veya oyun görseli olabilir'):'Genel görsel';
-return {width:img.width,height:img.height,colors:colors.size,opaque,transparent,symmetry,dominant,limited,ratio,density,composition,bounds:maxX<0?null:{width:maxX-minX+1,height:maxY-minY+1}};
+const pixelArtLikelihood=Math.max(0,Math.min(99,Math.round((limited?42:0)+(sym>70?12:0)+(colors.size<=16?18:colors.size<=32?9:0)+(density>.12&&density<.78?12:0)+(Math.max(img.width,img.height)<=128?10:0))));
+const composition=limited?(sym>62?'Simetrik karakter / ikon benzeri':ratio>1.35?'Yatay sahne / manzara benzeri':ratio<.72?'Dikey karakter / eşya benzeri':'Sprite veya oyun görseli olabilir'):'Genel bitmap görseli';
+return {width:img.width,height:img.height,colors:colors.size,opaque,transparent,symmetry,dominant,limited,ratio,density,composition,pixelArtLikelihood,bounds:maxX<0?null:{width:maxX-minX+1,height:maxY-minY+1}};
 }
 function showAnalysis(a){
 const box=$('aiAnalysis');box.replaceChildren();box.style.display='block';
 const heading=document.createElement('strong');heading.textContent='Görsel analizi';box.append(heading);
 const grid=document.createElement('div');grid.className='ai-analysis-grid';
-const rows=[['Kaynak boyutu',a.width+' × '+a.height+' px'],['Ölçülen renk',a.colors],['Saydam piksel',a.transparent],['Yatay simetri',Math.round(a.symmetry*100)+'%'],['Piksel alanı',a.bounds?a.bounds.width+' × '+a.bounds.height+' px':'Boş'],['Kompozisyon tahmini',a.composition],['Piksel doluluğu',Math.round(a.density*100)+'%'],['Tür tahmini',a.limited?'Sınırlı paletli sprite olabilir':'Genel bitmap görseli']];
+const rows=[['Kaynak boyutu',a.width+' × '+a.height+' px'],['Ölçülen renk',a.colors],['Saydam piksel',a.transparent],['Yatay simetri',Math.round(a.symmetry*100)+'%'],['Piksel alanı',a.bounds?a.bounds.width+' × '+a.bounds.height+' px':'Boş'],['Kompozisyon tahmini',a.composition],['Piksel doluluğu',Math.round(a.density*100)+'%'],['Piksel sanat olasılığı',a.pixelArtLikelihood+'% · sezgisel'],['Tür tahmini',a.limited?'Sınırlı paletli sprite olabilir':'Genel bitmap görseli']];
 for(const [label,value] of rows){const s=document.createElement('span');s.textContent=label;const b=document.createElement('b');b.textContent=value;grid.append(s,b)}box.append(grid);
 const p=document.createElement('div');p.className='ai-swatches';for(const color of a.dominant){const sw=document.createElement('i');sw.style.background=color;sw.title=color;p.append(sw)}box.append(p);
 }
